@@ -1,40 +1,99 @@
-﻿namespace MathLibrary
+﻿namespace Calculator
 
-module Operations =
-    // Разработайте набор чистых функций для выполнения общих математических операций:
-    // Функция, которая принимает два числа и возвращает их сумму.
+open System
 
-    let add x y = x + y
+module App =
+    let add a b = a + b
+    let subtract a b = a - b
+    let multiply a b = a * b
+    let divide a b = if b = 0.0 then failwith "Деление на ноль." else a / b
+    let power a b = Math.Pow(a, b)
+    let sqrt a = 
+        if a < 0.0 then 
+            failwith "Невозможно извлечь квадратный корень из отрицательного числа." 
+        else 
+            Math.Sqrt a
+    let sinDeg a = Math.Sin (a * Math.PI / 180.0)
+    let cosDeg a = Math.Cos (a * Math.PI / 180.0)
+    let tanDeg a = Math.Tan (a * Math.PI / 180.0)
 
-    // Функция, которая принимает два числа и возвращает их разность.
+    let readNumber prompt =
+        printf "%s" prompt
+        let rec readLoop () =
+            match Console.ReadLine() with
+            | null -> failwith "Пустой ввод"
+            | input ->
+                match Double.TryParse(input) with
+                | (true, number) -> number
+                | (false, _) ->
+                    printfn "Некорректный ввод. Попробуйте еще раз."
+                    readLoop ()
+        readLoop ()
 
-    let subtract x y = x - y
+    let rec calculator () =
+        try
+            printfn "Выберите операцию:"
+            printfn "1. Сложение (+)"
+            printfn "2. Вычитание (-)"
+            printfn "3. Умножение (*)"
+            printfn "4. Деление (/)"
+            printfn "5. Возведение в степень (^)"
+            printfn "6. Квадратный корень (√)"
+            printfn "7. Синус (deg)"
+            printfn "8. Косинус (deg)"
+            printfn "9. Тангенс (deg)"
+            printf "Введите номер операции: "
+            let choice = Console.ReadLine().Trim()
 
-    // Функция, которая принимает два числа и возвращает их произведение.
+            match choice with
+            | "1" | "+" ->
+                let a = readNumber "Введите первый операнд: "
+                let b = readNumber "Введите второй операнд: "
+                printfn "Результат: %f" (add a b)
+            | "2" | "-" ->
+                let a = readNumber "Введите первый операнд: "
+                let b = readNumber "Введите второй операнд: "
+                printfn "Результат: %f" (subtract a b)
+            | "3" | "*" ->
+                let a = readNumber "Введите первый операнд: "
+                let b = readNumber "Введите второй операнд: "
+                printfn "Результат: %f" (multiply a b)
+            | "4" | "/" ->
+                let a = readNumber "Введите первый операнд: "
+                let b = readNumber "Введите второй операнд: "
+                try
+                    printfn "Результат: %f" (divide a b)
+                with
+                    | :? Exception as e -> printfn "Ошибка: %s" e.Message
+            | "5" | "^" ->
+                let a = readNumber "Введите основание: "
+                let b = readNumber "Введите показатель степени: "
+                printfn "Результат: %f" (power a b)
+            | "6" | "√" ->
+                let a = readNumber "Введите число: "
+                try
+                    printfn "Результат: %f" (sqrt a)
+                with
+                    | :? Exception as e -> printfn "Ошибка: %s" e.Message
+            | "7" | "sin" ->
+                let a = readNumber "Введите угол в градусах: "
+                printfn "Синус: %f" (sinDeg a)
+            | "8" | "cos" ->
+                let a = readNumber "Введите угол в градусах: "
+                printfn "Косинус: %f" (cosDeg a)
+            | "9" | "tan" ->
+                let a = readNumber "Введите угол в градусах: "
+                printfn "Тангенс: %f" (tanDeg a)
+            | _ ->
+                printfn "Некорректный выбор операции."
 
-    let multiply x y = x * y
+            printf "Хотите продолжить? (да/нет): "
+            match Console.ReadLine().Trim().ToLower() with
+            | "да" | "д" | "yes" | "y" -> calculator ()
+            | _ -> printfn "Завершение программы."
+        with
+        | ex ->
+            printfn "Произошла ошибка: %s" ex.Message
+            calculator ()
 
-    // Функция, которая принимает два числа и возвращает результат деления.
-    let divide x y = x / y
-
-    // Каррированные функции для получения специализированных функций
-
-    let addTwo = add 2
-    let subtractFive = subtract 5
-    let multiplyByTen = multiply 10
-
-    // поделим сначала 1 на переданный аргумент, затем передадим результат с помощью оператора >> в следующую анонимную функцию,
-    // в которой поделим результат на 4
-    let divideByFour = divide 1.0 >> (fun x -> divide x 4.0)
-
-    // Напишите рекурсивную функцию для вычисления факториала числа.
-    let rec factorial n =
-        if n <= 1 then 1 else n * factorial (n - 1)
-
-
-    printfn $"{add 3 4}"
-    printfn $"{factorial 5}"
-    printfn $"{addTwo 5}"
-    printfn $"{subtractFive 10}"
-    printfn $"{multiplyByTen 10}"
-    printfn $"{divideByFour 10}"
+    calculator()
